@@ -46,7 +46,11 @@ enum class GameFlags : int32_t {
   ZombieMod = ystl::bit (14), // zombie mod is active
   HasStudioModels = ystl::bit (15), // game supports studio models, so we can use hitbox-based aiming
   GoldClient = ystl::bit (16), // game is custom-built goldclient engine
+  Spark = ystl::bit (17), // spark engine (spark_engine marker)
+  Respawn = ystl::bit (18) // mp_gamemode with respawn
+  /* old
   Spark = ystl::bit (17) // spark engine (spark_engine marker)
+  */
 };
 YSTL_ENABLE_ENUM_FLAGS (GameFlags);
 
@@ -300,7 +304,8 @@ public:
 
 private:
   ystl::FixedArray<int32_t, ystl::to_underlying (DrawLineType::Num)> draw_models_ {};
-  ystl::FixedArray<int32_t, ystl::to_underlying (Team::Num)> spawn_count_ {};
+  /* old ystl::FixedArray<int32_t, ystl::to_underlying (Team::Num)> spawn_count_ {}; */
+  TeamArray<int32_t> spawn_count_ {};
 
   // bot client command
   bot::Command bot_cmd_ {};
@@ -316,6 +321,7 @@ private:
 
   GameFlags game_flags_ {};
   MapFlags map_flags_ {};
+  int server_game_mode_ {}; // from GameMode message
 
   ystl::CountdownTimer one_second_timer_ {}; // per second updated
   ystl::CountdownTimer half_second_timer_ {}; // per half second update
@@ -325,6 +331,19 @@ public:
   ~Game () = default;
 
 public:
+  // ids of mp_gamemode in regamedll
+  static constexpr int kModeDeathMatch = 3;
+  static constexpr int kModeTeamDeathMatch = 4;
+
+  // mode told by game dll
+  void SetServerGameMode (int mode) {
+    if (server_game_mode_ == mode) {
+      return;
+    }
+    server_game_mode_ = mode;
+    game_flags_ &= ~(GameFlags::CSDM | GameFlags::FreeForAll | GameFlags::Respawn);
+  }
+
   // preaches internal stuff
   void Precache ();
 

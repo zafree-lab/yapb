@@ -1433,7 +1433,10 @@ void Bot::Update () {
   bot_movement_ = false;
 
   // for some unknown reason some bots have speed of 1.0 after respawn on csdm
+  /* old
   if (game.Is (GameFlags::CSDM) && ystl::fequal (pev->maxspeed, 1.0f) && tid == TaskId::Normal) {
+  */
+  if (game.Is (GameFlags::CSDM | GameFlags::Respawn) && ystl::fequal (pev->maxspeed, 1.0f) && tid == TaskId::Normal) {
     static ConVarRef sv_maxspeed ("sv_maxspeed");
 
     // reset max speed to max value, thus allowing bot movement
@@ -1854,11 +1857,22 @@ void Bot::Spawned () {
     });
   }
 
+  /* old
   if (game.Is (GameFlags::CSDM | GameFlags::ZombieMod)) {
     NewRound ();
     ClearTasks ();
 
     buying_finished_ = true;
+  }
+  */
+  if (game.Is (GameFlags::CSDM | GameFlags::ZombieMod | GameFlags::Respawn)) {
+    NewRound ();
+    ClearTasks ();
+
+    // respawn modes still buy
+    if (game.Is (GameFlags::CSDM | GameFlags::ZombieMod)) {
+      buying_finished_ = true;
+    }
   }
 }
 

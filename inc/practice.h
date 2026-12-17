@@ -52,7 +52,8 @@ private:
   ystl::Array<Cell> diag_ {}; // hot diagonal cells [team * length + node]
   ystl::HashMap<uint32_t, Cell> sparse_ {}; // off-diagonal cells only
 
-  ystl::FixedArray<uint16_t, ystl::to_underlying (Team::Num)> team_damage_ {};
+  /* old ystl::FixedArray<uint16_t, ystl::to_underlying (Team::Num)> team_damage_ {}; */
+  TeamArray<uint16_t> team_damage_ {};
 
   int32_t size_ {}; // current graph size
   bool initialized_ {}; // storage initialized flag

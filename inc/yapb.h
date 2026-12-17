@@ -868,6 +868,7 @@ private:
   void CheckSpawnConditions ();
 
   // buy weapons in buy zone
+  Team BuySide () const; // real side for buying
   void BuyWeapons ();
 
   // check and process message queue

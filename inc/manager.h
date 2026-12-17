@@ -107,7 +107,8 @@ private:
   ystl::String auth_id_buffer_ {}; // return buffer for pfnGetPlayerAuthId, consumed synchronously
 
   edict_t *killer_entity_ {}; // killer entity for bots
-  ystl::FixedArray<TeamData, ystl::to_underlying (Team::Num)> team_data_ {}; // teams shared data
+  /* old ystl::FixedArray<TeamData, ystl::to_underlying (Team::Num)> team_data_ {}; */
+  TeamArray<TeamData> team_data_ {}; // teams shared data
 
   ystl::CountdownTimer hold_quota_management_timer_ {}; // prevent from running quota management for some time
 

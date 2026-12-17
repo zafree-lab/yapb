@@ -20,6 +20,26 @@ enum class Team : int32_t {
 };
 YSTL_ENABLE_ENUM_ARITHMETIC (Team);
 
+// two slot array, in ffa team is a player id so fold it in range
+template <typename T> struct TeamArray {
+  T items[2] {};
+
+  template <typename I> T &operator[] (I team) noexcept {
+    return items[static_cast<uint32_t> (team) & 1u];
+  }
+
+  template <typename I> const T &operator[] (I team) const noexcept {
+    return items[static_cast<uint32_t> (team) & 1u];
+  }
+
+  T *begin () noexcept { return items; }
+  T *end () noexcept { return items + 2; }
+  const T *begin () const noexcept { return items; }
+  const T *end () const noexcept { return items + 2; }
+  T *data () noexcept { return items; }
+  size_t size () const noexcept { return 2; }
+};
+
 // counter-strike team id's (used by gamedll, for reference)
 enum class CSTeam : int32_t {
   Unassigned = 0,

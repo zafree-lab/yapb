@@ -942,6 +942,13 @@ YSTL_EXPORT int Server_GetPhysicsInterface (int version, server_physics_api_t *p
   if (!table || !physics_api || version != SV_PHYSICS_INTERFACE_VERSION) {
     return HLFalse;
   }
+
+  // game dll needs the engine funcs too or its physics dies
+  auto api_get_physics_interface = bot::game.Lib ().resolve<decltype (&Server_GetPhysicsInterface)> (__func__);
+
+  if (api_get_physics_interface) {
+    api_get_physics_interface (version, physics_api, table);
+  }
   table->version = SV_PHYSICS_INTERFACE_VERSION;
 
   table->SV_CreateEntity = [] (edict_t *ent, const char *name) -> int {

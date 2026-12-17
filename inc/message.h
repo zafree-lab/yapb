@@ -37,7 +37,11 @@ enum class NetMsg : int32_t {
   ScoreAttrib = 24,
   SayText = 25,
   ResetHUD = 26,
+  ScreenShake = 27,
+  GameMode = 28 // regamedll mp_gamemode
+  /* old
   ScreenShake = 27
+  */
 };
 YSTL_ENABLE_ENUM_HASH (NetMsg);
 
@@ -133,6 +137,7 @@ private:
   ystl::FixedArray<NetMsg, 256> engine_to_net_msg_ {}; // engine_id -> netmsg
 
 private:
+  void NetMsgGameMode ();
   void NetMsgTextMsg ();
   void NetMsgVguiMenu ();
   void NetMsgShowMenu ();

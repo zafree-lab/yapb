@@ -539,6 +539,11 @@ void MessageDispatch::NetMsgFlashBat () {
   bot_->flash_level_ = args_[value].long_;
 }
 
+void MessageDispatch::NetMsgGameMode () {
+  // normal rules send one byte and modes send 1 then mode id
+  game.SetServerGameMode (args_.size () > 1 ? static_cast<int> (args_[1].long_) : 0);
+}
+
 void MessageDispatch::NetMsgResetHud () {
   if (bot_) {
     bot_->Spawned ();
@@ -558,6 +563,7 @@ MessageDispatch::MessageDispatch () {
   };
 
   // we want to handle next messages
+  register_entry ("GameMode", NetMsg::GameMode, &MessageDispatch::NetMsgGameMode);
   register_entry ("TextMsg", NetMsg::TextMsg, &MessageDispatch::NetMsgTextMsg);
   register_entry ("VGUIMenu", NetMsg::VGUIMenu, &MessageDispatch::NetMsgVguiMenu);
   register_entry ("ShowMenu", NetMsg::ShowMenu, &MessageDispatch::NetMsgShowMenu);

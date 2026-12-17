@@ -9,6 +9,11 @@
 
 namespace bot {
 
+// real t or ct side, team_ is player id in ffa
+Team Bot::BuySide () const {
+  return game.GetRealPlayerTeam (const_cast<edict_t *> (pev->pContainingEntity));
+}
+
 bool Bot::IsWeaponRestricted (Weapon wid) const {
   // this function checks for weapon restrictions
 
@@ -168,7 +173,8 @@ bool Bot::PassesEconomicsCheck (const WeaponInfo *weapon, int prostock, int disr
 
   bool ignore_weapon = false;
 
-  if (team_ == Team::CT) {
+  /* old if (team_ == Team::CT) { */
+  if (BuySide () == Team::CT) {
     switch (weapon->id) {
     case Weapon::TMP:
     case Weapon::UMP45:
@@ -187,7 +193,8 @@ bool Bot::PassesEconomicsCheck (const WeaponInfo *weapon, int prostock, int disr
       ignore_weapon = true;
     }
   }
-  else if (team_ == Team::Terrorist) {
+  /* old else if (team_ == Team::Terrorist) { */
+  else if (BuySide () == Team::Terrorist) {
     switch (weapon->id) {
     case Weapon::UMP45:
     case Weapon::MAC10:
@@ -272,7 +279,8 @@ WeaponInfo *Bot::SelectBuyPrimary (const ystl::SmallArray<int32_t> &pref, const 
     }
 
     // check weapon eligibility
-    if (!IsWeaponEligibleForPurchase (selected_weapon, team_)) {
+    /* old if (!IsWeaponEligibleForPurchase (selected_weapon, team_)) { */
+    if (!IsWeaponEligibleForPurchase (selected_weapon, BuySide ())) {
       continue;
     }
 
@@ -310,7 +318,8 @@ WeaponInfo *Bot::SelectBuySecondary (const ystl::SmallArray<int32_t> &pref, cons
     }
 
     // check weapon eligibility
-    if (!IsWeaponEligibleForPurchase (selected_weapon, team_)) {
+    /* old if (!IsWeaponEligibleForPurchase (selected_weapon, team_)) { */
+    if (!IsWeaponEligibleForPurchase (selected_weapon, BuySide ())) {
       continue;
     }
 
@@ -341,7 +350,8 @@ void Bot::IssueBuyCommand (const WeaponInfo *weapon) {
     IssueCommand ("menuselect %d", weapon->buy_select);
   }
   else {
-    if (team_ == Team::Terrorist) {
+    /* old if (team_ == Team::Terrorist) { */
+    if (BuySide () == Team::Terrorist) {
       IssueCommand ("menuselect %d", weapon->buy_select_t);
     }
     else {
@@ -364,7 +374,8 @@ void Bot::BuyPrimaryWeapon (const ystl::SmallArray<int32_t> &pref, const ystl::S
     // save money for grenade for example?
     money_save = rg (500, 1000);
 
-    if (bots.GetLastWinner () == team_) {
+    /* old if (bots.GetLastWinner () == team_) { */
+    if (bots.GetLastWinner () == BuySide ()) {
       money_save = 0;
     }
     auto selected_weapon = SelectBuyPrimary (pref, tab, money_save);
@@ -408,7 +419,8 @@ void Bot::BuySecondaryWeapon (const ystl::SmallArray<int32_t> &pref, const ystl:
   const bool has_default_pistols = has_flag (buy_context_, BuyContext::HasDefaultPistols);
   const bool has_primary = has_flag (buy_context_, BuyContext::HasPrimaryWeapon);
 
-  const bool team_won_last_round = bots.GetLastWinner () == team_;
+  /* old const bool team_won_last_round = bots.GetLastWinner () == team_; */
+  const bool team_won_last_round = bots.GetLastWinner () == BuySide ();
 
   // check conditions for buying secondary weapon
   bool should_buy_secondary = false;
@@ -492,7 +504,8 @@ void Bot::BuyDefusalKit () {
 
   const bool is_legacy = has_flag (buy_context_, BuyContext::IsLegacy);
 
-  if (game.MapIs (MapFlags::Demolition) && team_ == Team::CT && rg.chance (80) && money_amount_ > 200 && !IsWeaponRestricted (Weapon::Defuser)) {
+  /* old if (game.MapIs (MapFlags::Demolition) && team_ == Team::CT && rg.chance (80) && money_amount_ > 200 && !IsWeaponRestricted (Weapon::Defuser)) { */
+  if (game.MapIs (MapFlags::Demolition) && BuySide () == Team::CT && rg.chance (80) && money_amount_ > 200 && !IsWeaponRestricted (Weapon::Defuser)) {
 
     if (is_legacy) {
       IssueCommand ("buyequip;menuselect 6");
@@ -548,7 +561,8 @@ void Bot::BuyWeapons () {
   }
 
   // economics flag
-  if (bots.GetTeamEconomics (team_)) {
+  /* old if (bots.GetTeamEconomics (team_)) { */
+  if (bots.GetTeamEconomics (BuySide ())) {
     ctx |= BuyContext::HasGoodEconomics;
   }
 
@@ -638,6 +652,11 @@ void Bot::EnteredBuyZone (BuyState buy_state) {
 }
 
 void Bot::DonateToPoorTeammate () {
+  // no teammates in ffa and team_ is not a side there
+  if (game.Is (GameFlags::FreeForAll)) {
+    return;
+  }
+
   // only a rich bot with a primary gives, and only a limited number of drops per team
   donate_done_ = true;
 

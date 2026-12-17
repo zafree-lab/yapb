@@ -1197,6 +1197,22 @@ void Game::ApplyGameModes () {
     return;
   }
 
+  // modes of the game dll, before mp_freeforall so bots still buy
+  switch (server_game_mode_) {
+  case kModeDeathMatch:
+    game_flags_ |= GameFlags::Respawn | GameFlags::FreeForAll;
+    game_flags_ &= ~GameFlags::CSDM;
+    return;
+
+  case kModeTeamDeathMatch:
+    game_flags_ |= GameFlags::Respawn;
+    game_flags_ &= ~(GameFlags::CSDM | GameFlags::FreeForAll);
+    return;
+
+  default:
+    break;
+  }
+
   static ystl::StringRef csdm_active_cvar_name = conf.FetchCustom ("CSDMDetectCvar");
   static ystl::StringRef zm_active_cvar_name = conf.FetchCustom ("ZMDetectCvar");
   static ystl::StringRef zm_delay_cvar_name = conf.FetchCustom ("ZMDelayCvar");
